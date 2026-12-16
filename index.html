@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LightWorks Office</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#eef3ff;color:#10204a}
+header{background:#061a55;color:#fff;padding:14px;display:flex;gap:14px;align-items:center}
+header img{width:74px;height:74px;object-fit:cover;border-radius:50%;border:3px solid #d4af37}
+h1{margin:0;font-size:30px}.gold{color:#d4af37}nav{display:flex;gap:8px;overflow:auto;padding:10px;background:#fff;position:sticky;top:0;z-index:2}
+button{background:#0a2a7a;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:bold;cursor:pointer}
+button.alt{background:#d4af37;color:#10204a}button.del{background:#b42318;padding:7px 10px}
+main{max-width:1000px;margin:auto;padding:16px}.card{background:#fff;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #0002}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.big{font-size:28px;font-weight:bold}
+input,select,textarea{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #b9c6e8;border-radius:9px;font-size:16px}
+label{font-weight:bold}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.item{border-top:1px solid #ddd;padding:12px 0}
+.calcDisplay{font-size:36px;text-align:right;background:#061a55;color:#fff;padding:18px;border-radius:12px;word-break:break-all}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}.keys button{font-size:22px;padding:16px}
+section{display:none}section.active{display:block}.price{font-size:20px}
+@media print{header,nav,.noprint{display:none}section{display:none!important}#printArea{display:block!important}}
+#printArea{display:none}
+</style></head><body>
+<header><img src="logo.jpg" alt="LightWorks logo"><div><h1>Light<span class="gold">Works</span> Office</h1><div>Mobile Kitchen Cleaning • Morgan City, LA</div><a href="tel:+13378865931" style="color:#fff;font-weight:bold">(337) 886-5931</a></div></header>
+<nav>
+<button onclick="show('home')">Home</button><button onclick="show('calc')">Calculator</button><button onclick="show('docs')">Invoices / Receipts</button>
+<button onclick="show('schedule')">Schedule</button><button onclick="show('customers')">Customers</button><button onclick="show('money')">Payments / Expenses</button>
+<button onclick="show('records')">Mileage / Equipment</button><button onclick="show('tax')">Tax Summary</button>
+</nav>
+<main>
+<section id="home" class="active">
+<div class="card"><h2>Services</h2><div class="grid">
+<button class="price" onclick="quickDoc('Hood Cleaning',350)">Hood Cleaning<br>$350</button>
+<button class="price" onclick="quickDoc('Roof Ventilation',150)">Roof Ventilation<br>$150</button>
+<button class="price" onclick="quickDoc('Fryer Cleaning',250)">Fryer Cleaning<br>$250</button>
+<button class="price" onclick="quickDoc('Kitchen Inspection',99)">Inspection<br>$99</button></div>
+<p><b>Christmas Special:</b> FREE Inspection ($99 value) with every cleaning.</p></div>
+<div class="grid" id="stats"></div>
+<div class="card"><h2>Next Jobs</h2><div id="nextJobs"></div></div>
+</section>
+
+<section id="calc"><div class="card"><h2>Calculator — Add, Subtract, Divide, Multiply, Count</h2>
+<div class="calcDisplay" id="calcDisplay">0</div><div class="keys" id="keys"></div>
+<div class="row" style="margin-top:12px"><button onclick="tapeAdd()">Add to Count Tape</button><button class="alt" onclick="tapeClear()">Clear Tape</button></div>
+<p id="tapeInfo">Count: 0 • Total: $0.00 • Average: $0.00</p><div id="tape"></div></div></section>
+
+<section id="docs"><div class="card"><h2>Create Invoice / Receipt / Quote</h2>
+<div class="row"><div><label>Type</label><select id="docType"><option>Invoice</option><option>Receipt</option><option>Quote</option></select></div>
+<div><label>Date</label><input type="date" id="docDate"></div></div>
+<label>Customer</label><input id="docCustomer" placeholder="Restaurant / customer name">
+<label>Service</label><input id="docService" placeholder="Hood Cleaning">
+<div class="row"><div><label>Amount $</label><input type="number" step="0.01" id="docAmount"></div>
+<div><label>Paid $</label><input type="number" step="0.01" id="docPaid" value="0"></div></div>
+<label>Notes</label><textarea id="docNotes"></textarea>
+<button onclick="addDoc()">Save Document</button></div>
+<div class="card"><h2>Saved Documents</h2><div id="docList"></div></div></section>
+
+<section id="schedule"><div class="card"><h2>Book a Job</h2>
+<div class="row"><div><label>Date</label><input type="date" id="jobDate"></div><div><label>Time</label><input type="time" id="jobTime"></div></div>
+<label>Customer</label><input id="jobCustomer"><label>Service</label><input id="jobService">
+<label>Location</label><input id="jobLocation">
+<div class="row"><div><label>Price $</label><input type="number" step="0.01" id="jobPrice"></div>
+<div><label>Status</label><select id="jobStatus"><option>Booked</option><option>Done</option><option>Cancelled</option></select></div></div>
+<label>Notes</label><textarea id="jobNotes"></textarea><button onclick="addJob()">Save Job</button></div>
+<div class="card"><h2>Schedule</h2><div id="jobList"></div></div></section>
+
+<section id="customers"><div class="card"><h2>Add Customer</h2>
+<label>Name / Restaurant</label><input id="custName"><label>Phone</label><input id="custPhone">
+<label>Location</label><input id="custLocation"><label>Notes</label><textarea id="custNotes"></textarea>
+<button onclick="addCustomer()">Save Customer</button></div>
+<div class="card"><h2>Customers</h2><div id="custList"></div></div></section>
+
+<section id="money"><div class="card"><h2>Payment Received</h2>
+<label>Date</label><input type="date" id="payDate"><label>Customer</label><input id="payCustomer">
+<div class="row"><div><label>Amount $</label><input type="number" step="0.01" id="payAmount"></div>
+<div><label>Method</label><select id="payMethod"><option>Check</option><option>Cash</option><option>Card</option><option>Other</option></select></div></div>
+<button onclick="addPayment()">Save Payment</button><div id="payList"></div></div>
+<div class="card"><h2>Expense</h2><label>Date</label><input type="date" id="expDate">
+<label>What for</label><input id="expName" placeholder="Degreaser, gas, supplies">
+<label>Amount $</label><input type="number" step="0.01" id="expAmount">
+<button onclick="addExpense()">Save Expense</button><div id="expList"></div></div></section>
+
+<section id="records"><div class="card"><h2>Mileage</h2>
+<label>Date</label><input type="date" id="mileDate"><label>Trip / Customer</label><input id="mileTrip">
+<label>Miles</label><input type="number" step="0.1" id="mileMiles"><button onclick="addMile()">Save Mileage</button><div id="mileList"></div></div>
+<div class="card"><h2>Equipment</h2><label>Equipment</label><input id="equipName">
+<label>Condition / Notes</label><textarea id="equipNotes"></textarea><button onclick="addEquip()">Save Equipment</button><div id="equipList"></div></div></section>
+
+<section id="tax"><div class="card"><h2>Tax Summary</h2><div id="taxBox"></div>
+<p>Records save on this phone/browser. Print or screenshot this page for your tax records.</p>
+<button onclick="window.print()">Print Tax Summary</button></div></section>
+<div id="printArea"></div>
+</main>
+<script>
+let db=JSON.parse(localStorage.getItem('lwOfficeV1')||'{"docs":[],"jobs":[],"customers":[],"payments":[],"expenses":[],"mileage":[],"equipment":[],"tape":[]}');
+const $=id=>document.getElementById(id), money=n=>'$'+Number(n||0).toFixed(2), today=()=>new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem('lwOfficeV1',JSON.stringify(db));render()}
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0)}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function delItem(k,i){if(confirm('Delete this?')){db[k].splice(i,1);save()}}
+function quickDoc(service,amount){show('docs');$('docService').value=service;$('docAmount').value=amount;$('docDate').value=today()}
+function addDoc(){if(!$('docCustomer').value||!$('docAmount').value)return alert('Enter customer and amount');
+db.docs.unshift({type:$('docType').value,date:$('docDate').value||today(),customer:$('docCustomer').value,service:$('docService').value,amount:+$('docAmount').value,paid:+$('docPaid').value||0,notes:$('docNotes').value});save();alert('Saved')}
+function printDoc(i){let d=db.docs[i];$('printArea').innerHTML=`<div style="padding:30px;font-family:Arial"><img src="logo.jpg" style="width:110px;border-radius:50%"><h1>LightWorks</h1><p>Mobile Kitchen Cleaning • Morgan City, LA<br>(337) 886-5931</p><h2>${esc(d.type)}</h2><p>Date: ${esc(d.date)}<br>Customer: ${esc(d.customer)}<br>Service: ${esc(d.service)}</p><h3>Total: ${money(d.amount)}<br>Paid: ${money(d.paid)}<br>Balance Due: ${money(d.amount-d.paid)}</h3><p>${esc(d.notes)}</p><p>Thank you for your business!</p></div>`;window.print()}
+function addJob(){if(!$('jobDate').value||!$('jobCustomer').value)return alert('Enter date and customer');
+db.jobs.push({date:$('jobDate').value,time:$('jobTime').value,customer:$('jobCustomer').value,service:$('jobService').value,location:$('jobLocation').value,price:+$('jobPrice').value||0,status:$('jobStatus').value,notes:$('jobNotes').value});db.jobs.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));save();alert('Job saved')}
+function jobInvoice(i){let j=db.jobs[i];db.docs.unshift({type:'Invoice',date:today(),customer:j.customer,service:j.service,amount:j.price,paid:0,notes:j.location});save();show('docs')}
+function addCustomer(){if(!$('custName').value)return alert('Enter customer name');db.customers.push({name:$('custName').value,phone:$('custPhone').value,location:$('custLocation').value,notes:$('custNotes').value});save()}
+function addPayment(){if(!$('payAmount').value)return alert('Enter amount');db.payments.unshift({date:$('payDate').value||today(),customer:$('payCustomer').value,amount:+$('payAmount').value,method:$('payMethod').value});save()}
+function addExpense(){if(!$('expAmount').value)return alert('Enter amount');db.expenses.unshift({date:$('expDate').value||today(),name:$('expName').value,amount:+$('expAmount').value});save()}
+function addMile(){if(!$('mileMiles').value)return alert('Enter miles');db.mileage.unshift({date:$('mileDate').value||today(),trip:$('mileTrip').value,miles:+$('mileMiles').value});save()}
+function addEquip(){if(!$('equipName').value)return alert('Enter equipment');db.equipment.push({name:$('equipName').value,notes:$('equipNotes').value});save()}
+/* Calculator */
+let expr='';
+['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+','C','⌫','(',')'].forEach(k=>{
+let b=document.createElement('button');b.textContent=k;b.onclick=()=>calcKey(k);$('keys').appendChild(b)});
+function calcKey(k){if(k==='C')expr='';else if(k==='⌫')expr=expr.slice(0,-1);
+else if(k==='='){try{let v=Function('return ('+expr.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-')+')')();expr=String(Math.round(v*100)/100)}catch(e){expr='Error'}}
+else expr=(expr==='Error'?'':expr)+k;$('calcDisplay').textContent=expr||'0'}
+function tapeAdd(){let v=parseFloat(expr);if(isNaN(v))return alert('Calculate a number first');db.tape.push(v);save()}
+function tapeClear(){db.tape=[];save()}
+function render(){
+let income=db.payments.reduce((s,x)=>s+x.amount,0),exp=db.expenses.reduce((s,x)=>s+x.amount,0),
+owed=db.docs.filter(d=>d.type==='Invoice').reduce((s,d)=>s+Math.max(0,d.amount-d.paid),0),
+miles=db.mileage.reduce((s,x)=>s+x.miles,0);
+$('stats').innerHTML=[['Customers',db.customers.length],['Jobs Booked',db.jobs.filter(j=>j.status==='Booked').length],['Money Owed',money(owed)],['Payments',money(income)],['Expenses',money(exp)],['Miles',miles]].map(x=>`<div class="card"><div>${x[0]}</div><div class="big">${x[1]}</div></div>`).join('');
+$('nextJobs').innerHTML=db.jobs.filter(j=>j.status==='Booked').slice(0,5).map(j=>`<div class="item"><b>${esc(j.date)} ${esc(j.time)}</b> — ${esc(j.customer)}<br>${esc(j.service)} • ${money(j.price)}</div>`).join('')||'No jobs booked yet.';
+$('docList').innerHTML=db.docs.map((d,i)=>`<div class="item"><b>${esc(d.type)} — ${esc(d.customer)}</b><br>${esc(d.date)} • ${esc(d.service)}<br>Total ${money(d.amount)} • Paid ${money(d.paid)} • Due ${money(d.amount-d.paid)}<br><button onclick="printDoc(${i})">Print / Save PDF</button> <button class="del" onclick="delItem('docs',${i})">Delete</button></div>`).join('')||'None yet.';
+$('jobList').innerHTML=db.jobs.map((j,i)=>`<div class="item"><b>${esc(j.date)} ${esc(j.time)} — ${esc(j.customer)}</b><br>${esc(j.service)} • ${esc(j.location)} • ${money(j.price)} • ${esc(j.status)}<br>${esc(j.notes)}<br><button onclick="jobInvoice(${i})">Make Invoice</button> <button class="del" onclick="delItem('jobs',${i})">Delete</button></div>`).join('')||'None yet.';
+$('custList').innerHTML=db.customers.map((c,i)=>`<div class="item"><b>${esc(c.name)}</b><br>${esc(c.phone)} • ${esc(c.location)}<br>${esc(c.notes)} <button class="del" onclick="delItem('customers',${i})">Delete</button></div>`).join('')||'None yet.';
+$('payList').innerHTML=db.payments.map((p,i)=>`<div class="item">${esc(p.date)} — ${esc(p.customer)} — <b>${money(p.amount)}</b> (${esc(p.method)}) <button class="del" onclick="delItem('payments',${i})">Delete</button></div>`).join('');
+$('expList').innerHTML=db.expenses.map((p,i)=>`<div class="item">${esc(p.date)} — ${esc(p.name)} — <b>${money(p.amount)}</b> <button class="del" onclick="delItem('expenses',${i})">Delete</button></div>`).join('');
+$('mileList').innerHTML=`<p><b>Total miles: ${miles}</b></p>`+db.mileage.map((p,i)=>`<div class="item">${esc(p.date)} — ${esc(p.trip)} — ${p.miles} mi <button class="del" onclick="delItem('mileage',${i})">Delete</button></div>`).join('');
+$('equipList').innerHTML=db.equipment.map((p,i)=>`<div class="item"><b>${esc(p.name)}</b><br>${esc(p.notes)} <button class="del" onclick="delItem('equipment',${i})">Delete</button></div>`).join('')||'None yet.';
+let tt=db.tape.reduce((s,x)=>s+x,0);
+$('tapeInfo').textContent=`Count: ${db.tape.length} • Total: ${money(tt)} • Average: ${money(db.tape.length?tt/db.tape.length:0)}`;
+$('tape').innerHTML=db.tape.map((v,i)=>`<div class="item">${i+1}. ${money(v)}</div>`).join('');
+$('taxBox').innerHTML=`<p class="big">Income: ${money(income)}</p><p class="big">Expenses: ${money(exp)}</p><p class="big">Net: ${money(income-exp)}</p><p class="big">Mileage: ${miles} miles</p><p>Invoices owed: ${money(owed)}</p>`;
+}
+['docDate','jobDate','payDate','expDate','mileDate'].forEach(id=>$(id).value=today());render();
+</script></body></html>

@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: lightworks-office
+    env: static
+    buildCommand: ""
+    staticPublishPath: .
